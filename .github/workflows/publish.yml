@@ -1,12 +1,14 @@
-# Publishes a Refine Bot release when a version tag (v1.2.3) is pushed.
-# The tag's commit must contain incoming/<tag>/RefineBot.zip,
-# RefineBot.zip.sha256 and NOTES.md (made by tools/make_release.py in the
-# private refine-bot repo).
+# Publishes Refine Bot releases. Push incoming/v1.2.3/ (RefineBot.zip,
+# RefineBot.zip.sha256, NOTES.md - made by tools/make_release.py in the
+# private refine-bot repo) to main, and any version in incoming/ that has no
+# release yet gets published, newest last so it becomes "latest".
 name: Publish release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["incoming/**"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,29 +19,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check the files
-        run: |
-          set -e
-          dir="incoming/${GITHUB_REF_NAME}"
-          for f in RefineBot.zip RefineBot.zip.sha256 NOTES.md; do
-            test -f "$dir/$f" || { echo "::error::missing $dir/$f"; exit 1; }
-          done
-          expected=$(cut -d' ' -f1 "$dir/RefineBot.zip.sha256")
-          actual=$(sha256sum "$dir/RefineBot.zip" | cut -d' ' -f1)
-          test "$expected" = "$actual" || { echo "::error::checksum mismatch"; exit 1; }
-          unzip -l "$dir/RefineBot.zip" | grep -q "RefineBot/refine_app.py" \
-            || { echo "::error::not a Refine Bot zip"; exit 1; }
-
-      - name: Publish
+      - name: Publish new versions
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          dir="incoming/${GITHUB_REF_NAME}"
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "Release $GITHUB_REF_NAME already exists - leaving it as it is."
-            exit 0
-          fi
-          gh release create "$GITHUB_REF_NAME" \
-            "$dir/RefineBot.zip" "$dir/RefineBot.zip.sha256" \
-            --title "Refine Bot ${GITHUB_REF_NAME#v}" \
-            --notes-file "$dir/NOTES.md" --latest
+          set -e
+          for dir in $(ls -d incoming/v*/ 2>/dev/null | sed 's#/$##' | sort -V); do
+            tag=$(basename "$dir")
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag: already published - leaving it as it is."
+              continue
+            fi
+            for f in RefineBot.zip RefineBot.zip.sha256 NOTES.md; do
+              test -f "$dir/$f" || { echo "::error::$tag: missing $f"; exit 1; }
+            done
+            expected=$(cut -d' ' -f1 "$dir/RefineBot.zip.sha256")
+            actual=$(sha256sum "$dir/RefineBot.zip" | cut -d' ' -f1)
+            test "$expected" = "$actual" || { echo "::error::$tag: checksum mismatch"; exit 1; }
+            unzip -l "$dir/RefineBot.zip" | grep -q "RefineBot/refine_app.py" \
+              || { echo "::error::$tag: not a Refine Bot zip"; exit 1; }
+            echo "$tag: publishing"
+            gh release create "$tag" "$dir/RefineBot.zip" "$dir/RefineBot.zip.sha256" \
+              --target "$GITHUB_SHA" --title "Refine Bot ${tag#v}" \
+              --notes-file "$dir/NOTES.md" --latest
+          done
