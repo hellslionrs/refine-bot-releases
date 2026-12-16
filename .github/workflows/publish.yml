@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # full history, to check where tags point
 
       - name: Remove retired versions
         env:
@@ -45,8 +47,14 @@ jobs:
           for dir in $(ls -d incoming/v*/ 2>/dev/null | sed 's#/$##' | sort -V); do
             tag=$(basename "$dir")
             if gh release view "$tag" >/dev/null 2>&1; then
-              echo "$tag: already published - leaving it as it is."
-              continue
+              if git merge-base --is-ancestor "refs/tags/$tag" HEAD 2>/dev/null; then
+                echo "$tag: already published - leaving it as it is."
+                continue
+              fi
+              # The repo history was rewritten: re-publish on the new history
+              # so the old commits aren't kept alive by this tag.
+              echo "$tag: tag isn't on main any more - re-publishing"
+              gh release delete "$tag" --yes --cleanup-tag
             fi
             for f in RefineBot.zip RefineBot.zip.sha256 NOTES.md; do
               test -f "$dir/$f" || { echo "::error::$tag: missing $f"; exit 1; }
