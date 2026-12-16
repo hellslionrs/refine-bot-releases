@@ -1,0 +1,5 @@
+- Refine Bot now asks you to sign in with Discord the first time you open it. Click "Sign in with Discord", approve it in your browser, and you're in.
+- You stay signed in. Without internet, your saved sign-in keeps working for up to 7 days.
+- Refine Bot only sees your Discord name: no messages, no servers, never your password.
+- "Signed in as …" and "Sign out" are at the top of the app.
+- You can't roll back to versions from before Discord sign-in (1.1.0 and older).
