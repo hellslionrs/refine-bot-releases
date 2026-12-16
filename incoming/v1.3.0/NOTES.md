@@ -1,0 +1,4 @@
+- New Feedback button at the top of Refine Bot: send a bug report or suggestion straight to the developer. Bug reports can include the last game screen Refine Bot saw and its logs, so problems are easier to fix.
+- Refine Bot now tells CastellanBot when you open it or start a run, along with your Discord name. The sign-in screen says so and links to the Privacy Policy.
+- If you're offline, these reports wait and are sent later. Refine Bot works the same either way.
+- Small "Support Refine Bot on Ko-fi" link in the Activity panel.
