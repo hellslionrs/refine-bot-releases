@@ -2,12 +2,14 @@
 # RefineBot.zip.sha256, NOTES.md - made by tools/make_release.py in the
 # private refine-bot repo) to main, and any version in incoming/ that has no
 # release yet gets published, newest last so it becomes "latest".
+# Versions listed in retired.txt (one tag per line) are deleted: their
+# release, download files and tag.
 name: Publish release
 
 on:
   push:
     branches: [main]
-    paths: ["incoming/**"]
+    paths: ["incoming/**", "retired.txt", ".github/workflows/publish.yml"]
   workflow_dispatch:
 
 permissions:
@@ -18,6 +20,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Remove retired versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          test -f retired.txt || exit 0
+          grep -E '^v[0-9]' retired.txt | while read -r tag; do
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag: deleting release and tag"
+              gh release delete "$tag" --yes --cleanup-tag
+            else
+              git push origin --delete "refs/tags/$tag" 2>/dev/null || true
+              echo "$tag: already gone"
+            fi
+          done
 
       - name: Publish new versions
         env:
