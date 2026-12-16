@@ -1,0 +1,45 @@
+# Publishes a Refine Bot release when a version tag (v1.2.3) is pushed.
+# The tag's commit must contain incoming/<tag>/RefineBot.zip,
+# RefineBot.zip.sha256 and NOTES.md (made by tools/make_release.py in the
+# private refine-bot repo).
+name: Publish release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the files
+        run: |
+          set -e
+          dir="incoming/${GITHUB_REF_NAME}"
+          for f in RefineBot.zip RefineBot.zip.sha256 NOTES.md; do
+            test -f "$dir/$f" || { echo "::error::missing $dir/$f"; exit 1; }
+          done
+          expected=$(cut -d' ' -f1 "$dir/RefineBot.zip.sha256")
+          actual=$(sha256sum "$dir/RefineBot.zip" | cut -d' ' -f1)
+          test "$expected" = "$actual" || { echo "::error::checksum mismatch"; exit 1; }
+          unzip -l "$dir/RefineBot.zip" | grep -q "RefineBot/refine_app.py" \
+            || { echo "::error::not a Refine Bot zip"; exit 1; }
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="incoming/${GITHUB_REF_NAME}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists - leaving it as it is."
+            exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            "$dir/RefineBot.zip" "$dir/RefineBot.zip.sha256" \
+            --title "Refine Bot ${GITHUB_REF_NAME#v}" \
+            --notes-file "$dir/NOTES.md" --latest
