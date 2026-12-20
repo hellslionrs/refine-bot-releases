@@ -1,0 +1,2 @@
+- Fixed: a stat was sometimes counted as maxed out too early (for example at 10.02%/10.06%, where the bar already looks full). Now only the numbers count: the current value must equal the maximum.
+- Stage-up detection is stricter: the row must really change colour (for example blue to purple) on three screens in a row, so a flash or glow on a row can't trigger it. The Activity log shows the colours measured when it happens.
