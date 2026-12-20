@@ -1,0 +1,1 @@
+- Fixed: when a roll would take a stat to its maximum, Refine Bot now presses Replace first and then moves on (or stops). Before, it saw the full-looking bar in the roll's preview and stopped without replacing.
