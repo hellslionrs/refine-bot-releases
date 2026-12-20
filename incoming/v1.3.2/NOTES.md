@@ -1,0 +1,3 @@
+- Safer taps: Refine Bot now measures each button and keeps every tap well inside it, so a tap can't slip onto the game's new "Auto" button next to Refine.
+- After a Replace that doesn't seem to go through, Refine Bot waits for the screen to settle before reading it again.
+- If the game's "Auto Refine" window ever opens, Refine Bot closes it with its X (without using it) and carries on. Any other unexpected game window is closed with its X and the run stops.
