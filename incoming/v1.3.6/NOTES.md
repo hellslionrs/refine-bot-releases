@@ -1,0 +1,1 @@
+- New: if there's no ADB on your computer (for example when using an Android phone over USB with no emulator installed), Refine Bot downloads Google's official ADB by itself. The Windows installer now gets it too.
