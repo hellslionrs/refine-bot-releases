@@ -1,0 +1,2 @@
+- Fixed: Refine Bot couldn't see the refine screen when one stat's bar was completely full (the full bar glows past its end, next to the "!" icon). It now finds all six bars on that screen too.
+- New: if a stat on your list is full but can't go to its next bar until the pet levels up (the game shows "!"), Refine Bot stops and tells you to level up the pet. It no longer moves on to other stats, whose rolls could wear the full stat down again.
