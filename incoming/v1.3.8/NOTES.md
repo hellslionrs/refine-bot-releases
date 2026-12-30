@@ -1,0 +1,1 @@
+- Fixed: updates could fail with "Permission denied" (for example on Install.bat) when Windows or an antivirus blocked a file, and leave Refine Bot half-updated. Now unchanged files are left alone, setup files that can't be replaced are skipped, and if a needed file can't be replaced the old version is put back.
