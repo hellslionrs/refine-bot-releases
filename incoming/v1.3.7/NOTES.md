@@ -1,0 +1,1 @@
+- Fixed: Refine Bot couldn't see the refine screen when a completely full bar was in the middle of the list (for example Infantry Health at its maximum), or when a full bar and a shortened bar showed at the same time. It now finds all six bars in those cases.
